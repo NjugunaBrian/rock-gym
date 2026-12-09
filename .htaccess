@@ -1,0 +1,32 @@
+# ROCK GYM — Apache configuration (root)
+# Typical Kenyan shared hosting runs Apache + cPanel; nothing here is required
+# on Nginx (see README for the Nginx equivalent).
+
+# No directory listings
+Options -Indexes
+
+# Never serve raw data / SQL / markdown / logs, even if a rule above misses
+<FilesMatch "\.(json|log|sql|md|ini)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Sensible caching for static assets (keeps repeat visits light on data)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg  "access plus 30 days"
+    ExpiresByType image/png   "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType text/css    "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+</IfModule>
+
+# Compress text payloads (helps on limited mobile data)
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
+</IfModule>
